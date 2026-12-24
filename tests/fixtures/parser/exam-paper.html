@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- A made-up exam paper. Printed to PDF by Chrome (A4, no headers) it is exam-paper.pdf; scanned-exam.pdf is made from
+     that with makeScannedPdf.js "1:skew=0.6,2" 0.35. -->
+<style>
+  @page { size: A4; margin: 22mm 20mm; }
+  body { font: 11.5pt/1.45 "Times New Roman", serif; color: #000; }
+  h1 { font-size: 16pt; text-align: center; margin: 0 0 4pt; }
+  .head { text-align: center; margin: 0 0 16pt; }
+  .q { margin: 14pt 0 4pt; }
+  .sub { margin: 2pt 0 2pt 18pt; }
+  .two { break-before: page; }
+</style>
+<h1>CS 4501 Computer Vision — Final Examination</h1>
+<p class="head">Fall 2023 &nbsp; Time allowed: 90 minutes &nbsp; Total: 60 marks</p>
+<p>Answer all questions. Write your answers in the space provided. No calculators are allowed.</p>
+<p class="q"><b>1.</b> (12 marks) A 3×3 Gaussian filter with σ = 1 is applied to an image.</p>
+<p class="sub">(a) Why must the weights of the filter add up to 1?</p>
+<p class="sub">(b) The same filter is applied twice. What single Gaussian gives the same result?</p>
+<p class="q"><b>2.</b> (18 marks) The Canny edge detector has several steps.</p>
+<p class="sub">(a) Explain what non-maximum suppression does, and why it needs the direction of the gradient.</p>
+<p class="sub">(b) Two thresholds, 40 and 100, are used for hysteresis. A pixel has gradient magnitude 60. When is it kept?</p>
+<p class="sub">(c) How would a larger σ change the edges that are found?</p>
+<p class="q two"><b>3.</b> (15 marks) Compare the Sobel operator with a simple finite difference. Which of the two is less affected by noise? Give a reason.</p>
+<p class="q"><b>4.</b> (15 marks) In the Hough transform each edge point votes in the space (ρ, θ).</p>
+<p class="sub">(a) What curve does one edge point give in that space?</p>
+<p class="sub">(b) How is a line in the image found from the votes?</p>
+<p>— End of paper —</p>

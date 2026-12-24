@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- What the hardened runtime of the installer for other people (npm run desktop:release) has to allow. -->
+<plist version="1.0">
+  <dict>
+    <!-- Electron's JavaScript engine compiles code while it runs; without this the app stops at launch. -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+  </dict>
+</plist>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>扫描测试讲义</title>
+<style>
+@page { size: A4; margin: 22mm 20mm; }
+body { font-family: "PingFang SC", "Helvetica Neue", sans-serif; font-size: 13pt; line-height: 1.6; color: #111; }
+h1 { font-size: 22pt; margin: 0 0 10pt; }
+h2 { font-size: 16pt; margin: 14pt 0 6pt; }
+.formula { font-family: "Times New Roman", serif; font-size: 15pt; text-align: center; margin: 12pt 0; font-style: italic; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+ol li { margin: 3pt 0; }
+</style></head><body>
+<div class="page">
+<h1>第三讲 图像滤波 Image Filtering</h1>
+<p>图像滤波是计算机视觉里最基本的操作之一。我们用一个小的卷积核（kernel）在图像上滑动，每个位置算一次加权和，这个过程叫做卷积（convolution）。</p>
+<h2>3.1 高斯滤波 Gaussian filter</h2>
+<p>高斯滤波用二维高斯函数作为权重，离中心越远的像素权重越小，所以它能去掉噪声，同时比均值滤波更好地保留边缘。</p>
+<p class="formula">G(x, y) = 1 / (2πσ²) · exp(−(x² + y²) / (2σ²))</p>
+<p>参数 σ 越大，图像越模糊。实际使用时，核的大小一般取 6σ + 1 左右。</p>
+</div>
+<div class="page">
+<h1>Lecture 3: Edge Detection</h1>
+<p>An edge is a place where the image intensity changes sharply. The gradient points in the direction of the most rapid change, and its magnitude tells how strong the edge is.</p>
+<h2>3.2 The Sobel operator</h2>
+<ol>
+<li>Smooth the image with a Gaussian to suppress noise.</li>
+<li>Compute the derivatives Gx and Gy with two 3×3 kernels.</li>
+<li>The magnitude is sqrt(Gx² + Gy²); the direction is atan2(Gy, Gx).</li>
+</ol>
+<p>Canny's detector adds non-maximum suppression and hysteresis thresholding, which give thin, connected edges.</p>
+</div>
+<div class="page">
+<h1>2023 期末考试 Final Exam</h1>
+<p><b>第 3 题（15 分）</b> 给定一幅 512 × 512 的灰度图像，用 5 × 5 的高斯核（σ = 1.0）进行卷积。</p>
+<p>(a) 写出离散高斯核的归一化公式，并说明为什么要归一化。</p>
+<p>(b) 如果把卷积改成可分离的两次一维卷积，计算量从多少降到多少？</p>
+<p>(c) Explain why the Laplacian of Gaussian is sensitive to noise, and how the Difference of Gaussians approximates it.</p>
+</div>
+<div class="page">
+<h2>3.3 小结 Summary</h2>
+<p>This page has a real text layer: it is not scanned. 这一页是带文字层的普通页面，用来测试只有一部分页是扫描件的 PDF。</p>
+<p>Key terms: convolution, Gaussian kernel, gradient, Sobel, Canny, non-maximum suppression.</p>
+</div>
+</body></html>
