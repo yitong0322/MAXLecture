@@ -48,7 +48,7 @@ server = await startServer({
   sameOriginOnly: true,
   logger: { level: 'warn' },
   // daily backups, to iCloud Drive when it is there (MAXLEC_BACKUP_DIR set by desktop/main.ts for --user-data-dir)
-  safety: { icloud: true },
+  safety: { icloud: process.platform === 'darwin' },
   // a new user finds the guide, in the language of the Mac
   firstLaunch: isLanguage(systemLanguage) ? { language: systemLanguage } : undefined,
 });

@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// Builds MAXLecture for Mac (the Electron app in desktop/).
+// Builds MAXLecture for Mac and Windows (the Electron app in desktop/).
 //
 //   node scripts/build-desktop.mjs          what goes inside the app → build/desktop-app
 //   node scripts/build-desktop.mjs --app    … then release/mac-<arch>/MAXLecture.app
 //   node scripts/build-desktop.mjs --dmg    … then release/MAXLecture-<version>-<arch>.dmg (and the .app)
 //   node scripts/build-desktop.mjs --release  … the .dmg for other people, in release/public/: signed with the
 //                                           Developer ID certificate in this Mac's keychain, and notarized by Apple
+//   node scripts/build-desktop.mjs --win    release/MAXLecture-Setup-<version>-x64.exe, the installer for 64-bit Windows.
+//                                           Made on a Mac or on Windows; not signed, so Windows warns of an unknown publisher.
+//                                           Its stage is build/desktop-app-win.
 //
 // --app and --dmg make a copy for this Mac only. --release needs access to Apple's notary service, one of:
 //   APPLE_KEYCHAIN_PROFILE                               a profile saved with `xcrun notarytool store-credentials`
@@ -20,7 +23,7 @@
 //   assets/       files the server reads at run time
 //   node_modules  only the packages the two bundles import, at the versions this repo is locked to.
 // Nothing is compiled: the one native module (better-sqlite3) comes with a ready-made binary for every platform
-// that runs in Node and in Electron alike; the app keeps this Mac's.
+// that runs in Node and in Electron alike; the app keeps the one of the system it is built for.
 //
 // Next to that folder: build/THIRD-PARTY-LICENSES.txt, the licence texts of all packages inside, which goes into the
 // app's Resources. The build stops when a package has none.
@@ -38,20 +41,27 @@ import { packagesIn, packagesOfModules, thirdPartyLicenses } from './third-party
 /** What the app is called in Finder, the Dock and its menu, and the installer. Its data folder is not named after it (desktop/folders.ts). */
 const APP_NAME = 'MAXLecture';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const stage = join(root, 'build', 'desktop-app');
 const args = new Set(process.argv.slice(2));
+const forWindows = args.has('--win');
+if (forWindows && ['--app', '--dmg', '--release'].some((a) => args.has(a))) throw new Error('--win is built on its own, without --app, --dmg or --release.');
+const stageName = forWindows ? 'desktop-app-win' : 'desktop-app';
+const stage = join(root, 'build', stageName);
+/** The system the app is for. */
+const target = forWindows ? { platform: 'win32', arch: 'x64' } : { platform: process.platform, arch: process.arch };
 const forRelease = args.has('--release');
 const wantDmg = forRelease || args.has('--dmg');
-const wantApp = wantDmg || args.has('--app');
+const wantApp = wantDmg || forWindows || args.has('--app');
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const pkg = readJson(join(root, 'package.json'));
 const run = (cmd, argv, cwd = root) => execFileSync(cmd, argv, { cwd, stdio: 'inherit' });
+// npm is a batch file on Windows, which only a shell starts; the arguments are all fixed words
+const npm = (argv, cwd = root) => execFileSync('npm', argv, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
 const step = (text) => console.log(`\n▸ ${text}`);
 
 // 1. The web UI ---------------------------------------------------------------------------------------------
 step('Web UI (typecheck + vite build) → dist/web');
-run('npm', ['run', 'typecheck']);
+npm(['run', 'typecheck']);
 const webModules = new Set();
 await viteBuild({
   root,
@@ -71,7 +81,7 @@ for (const file of readdirSync(styles).filter((name) => name.endsWith('.css'))) 
 }
 
 // 2. The two bundles ----------------------------------------------------------------------------------------
-step('App code → build/desktop-app');
+step(`App code → build/${stageName}`);
 mkdirSync(stage, { recursive: true });
 for (const stale of ['main.cjs', 'server.mjs', 'web', 'assets']) rmSync(join(stage, stale), { recursive: true, force: true });
 
@@ -112,7 +122,7 @@ const stagePackage = `${JSON.stringify(
     name: pkg.name,
     productName: APP_NAME,
     version: pkg.version,
-    description: `${APP_NAME}: lecture notes on a canvas, on your Mac`,
+    description: `${APP_NAME}: lecture notes on a canvas, on your ${forWindows ? 'computer' : 'Mac'}`,
     author: APP_NAME,
     private: true,
     main: 'main.cjs',
@@ -124,7 +134,7 @@ const stagePackage = `${JSON.stringify(
 const stagePackageFile = join(stage, 'package.json');
 const installed = existsSync(join(stage, 'node_modules')) && existsSync(stagePackageFile) && readFileSync(stagePackageFile, 'utf8') === stagePackage;
 if (installed) {
-  console.log(`packages unchanged (${Object.keys(dependencies).length}), keeping build/desktop-app/node_modules`);
+  console.log(`packages unchanged (${Object.keys(dependencies).length}), keeping build/${stageName}/node_modules`);
 } else {
   step(`npm packages of the app (${Object.keys(dependencies).join(', ')})`);
   rmSync(join(stage, 'node_modules'), { recursive: true, force: true });
@@ -132,17 +142,19 @@ if (installed) {
   // Start from the repo's lock file so the packages behind these get the versions the tests ran with.
   cpSync(join(root, 'package-lock.json'), join(stage, 'package-lock.json'));
   // No install scripts: none of these packages needs one (see below for the native module).
-  run('npm', ['install', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], stage);
+  // Were a package to come with a build for each system, take the one for the system the app is for.
+  const system = forWindows ? [`--os=${target.platform}`, `--cpu=${target.arch}`] : [];
+  npm(['install', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', ...system], stage);
 }
 
-// better-sqlite3 loads prebuilds/<platform>-<arch>.node. Keep this Mac's binary; drop the other platforms' and the
+// better-sqlite3 loads prebuilds/<platform>-<arch>.node. Keep the one of the system the app is for; drop the other platforms' and the
 // SQLite sources the package carries for people who compile it themselves (about 26 MB together).
 const sqlite = join(stage, 'node_modules', 'better-sqlite3');
-const sqliteBinary = `${process.platform}-${process.arch}.node`;
+const sqliteBinary = `${target.platform}-${target.arch}.node`;
 if (!existsSync(join(sqlite, 'prebuilds', sqliteBinary))) {
   throw new Error(
-    `better-sqlite3 has no ready-made binary for this machine (prebuilds/${sqliteBinary}). ` +
-      'Delete build/desktop-app/node_modules and build again; if it is still missing, this version of the package has to be compiled for Electron.',
+    `better-sqlite3 has no ready-made binary for this system (prebuilds/${sqliteBinary}). ` +
+      `Delete build/${stageName}/node_modules and build again; if it is still missing, this version of the package has to be compiled for Electron.`,
   );
 }
 for (const file of readdirSync(join(sqlite, 'prebuilds'))) {
@@ -163,11 +175,44 @@ writeFileSync(licenses, thirdPartyLicenses(packages));
 console.log(`licence texts of ${packages.length} packages → build/THIRD-PARTY-LICENSES.txt`);
 
 if (!wantApp) {
-  console.log('\nbuild/desktop-app is ready. Add --app, --dmg or --release to package it.');
+  console.log('\nbuild/desktop-app is ready. Add --app, --dmg or --release to package it (--win for Windows).');
   process.exit(0);
 }
 
-// 5. MAXLecture.app (and the .dmg) ------------------------------------------------------------------------------
+// 5. The Windows installer --------------------------------------------------------------------------------------
+const electronVersion = readJson(join(root, 'node_modules', 'electron', 'package.json')).version;
+if (forWindows) {
+  step(`${APP_NAME} for Windows → release/`);
+  const { build: pack, Platform, Arch } = await import('electron-builder');
+  await pack({
+    projectDir: root,
+    targets: Platform.WINDOWS.createTarget(['nsis'], Arch.x64),
+    config: {
+      appId: 'com.maxlec.desktop',
+      productName: APP_NAME,
+      electronVersion,
+      directories: { app: `build/${stageName}`, output: 'release', buildResources: 'desktop/resources' },
+      asar: false, // as on the Mac, see below
+      extraResources: [{ from: licenses, to: 'THIRD-PARTY-LICENSES.txt' }],
+      npmRebuild: false,
+      electronLanguages: ['zh-CN', 'zh-TW', 'en-US'],
+      win: { icon: 'desktop/resources/icon.png' },
+      nsis: {
+        artifactName: `${APP_NAME}-Setup-\${version}-\${arch}.\${ext}`,
+        oneClick: false, // the user may choose the folder
+        perMachine: false, // for this user only: no administrator needed
+        allowToChangeInstallationDirectory: true,
+        deleteAppDataOnUninstall: false, // the notes stay
+        differentialPackage: false,
+      },
+      publish: null,
+    },
+  });
+  console.log('\nDone. See release/.');
+  process.exit(0);
+}
+
+// 6. MAXLecture.app (and the .dmg) ------------------------------------------------------------------------------
 if (process.platform !== 'darwin') throw new Error('The Mac app can only be packaged on a Mac.');
 const output = forRelease ? 'release/public' : 'release';
 step(`${APP_NAME}.app${wantDmg ? ' + .dmg' : ''} → ${output}/`);
@@ -196,7 +241,7 @@ await pack({
   config: {
     appId: 'com.maxlec.desktop',
     productName: APP_NAME,
-    electronVersion: readJson(join(root, 'node_modules', 'electron', 'package.json')).version,
+    electronVersion,
     directories: { app: 'build/desktop-app', output, buildResources: 'desktop/resources' },
     // Plain files instead of an asar archive: the server reads fonts, wasm and the web UI from disk as it does in dev.
     asar: false,
@@ -252,7 +297,7 @@ await pack({
   },
 });
 
-// 6. The .dmg at Apple, then the check a buyer's Mac makes ------------------------------------------------------
+// 7. The .dmg at Apple, then the check a buyer's Mac makes ------------------------------------------------------
 if (forRelease) {
   const dmg = join(root, output, `${APP_NAME}-${pkg.version}-${process.arch}.dmg`);
   if (notarizing) {

@@ -42,6 +42,7 @@ import { useElementHeight } from './utils/canvasAreaLayout';
 import { useCanvasShortcuts } from './utils/shortcuts';
 import { saveAll } from './desktopBridge';
 import { useCanvasChrome } from './utils/useCanvasChrome';
+import { withKeys } from './utils/platform';
 import { useSaveLabel } from './components/panels/saveStatus';
 import './components/panels/panels.css';
 
@@ -173,7 +174,7 @@ export function App() {
                     <>
                       <ExpandSidebarButton title={openTitle} maxWidth={chrome.titleMax} />
                       <div style={{ flex: 'none' }}>
-                        <ToolbarButton label={t('设置')} hint="⌘," disabled={offline !== null} onClick={openSettings}>
+                        <ToolbarButton label={t('设置')} hint={withKeys('⌘,')} disabled={offline !== null} onClick={openSettings}>
                           <Settings size={18} />
                         </ToolbarButton>
                       </div>
@@ -195,7 +196,7 @@ export function App() {
                   <UploadDropzone disabled={offline !== null} />
                   <LinkingButton offline={offline !== null} />
                   <FilterPopover />
-                  <ToolbarButton label={t('搜索')} hint="⌘K" onClick={openSearch}>
+                  <ToolbarButton label={t('搜索')} hint={withKeys('⌘K')} onClick={openSearch}>
                     <Search size={18} />
                   </ToolbarButton>
                 </>

@@ -4,8 +4,17 @@ import { join, resolve } from 'node:path';
 
 const FOLDER = 'MaxLec';
 
+interface Places {
+  appData: string;
+  home: string;
+  override?: string;
+  /** Windows has no folder for logs: they go in the data folder. */
+  windows?: boolean;
+}
+
 /** `override`: another data folder, of a test or a second copy of the app; its logs are kept in it. */
-export function dataFolders({ appData, home, override }: { appData: string; home: string; override?: string }): { userData: string; logs: string } {
+export function dataFolders({ appData, home, override, windows = false }: Places): { userData: string; logs: string } {
   if (override) return { userData: resolve(override), logs: join(resolve(override), 'logs') };
-  return { userData: join(appData, FOLDER), logs: join(home, 'Library', 'Logs', FOLDER) };
+  const userData = join(appData, FOLDER);
+  return { userData, logs: windows ? join(userData, 'logs') : join(home, 'Library', 'Logs', FOLDER) };
 }

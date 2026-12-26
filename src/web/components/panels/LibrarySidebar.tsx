@@ -33,6 +33,7 @@ import { IconButton, Notice, PlainButton } from './controls';
 import { useSaveLabel } from './saveStatus';
 import { SidebarEdge } from './SidebarEdge';
 import { TrashButton } from './TrashPanel';
+import { withKeys } from '../../utils/platform';
 
 const INDENT = 16;
 /** Marks a drag as a row of this list. Not text: dropping a row on a text field elsewhere must not type its name. */
@@ -637,7 +638,7 @@ export function LibrarySidebar({ onOpenSettings, settingsDisabled = false }: Lib
       {/* at the foot of the sidebar, centred on the same line as the capsule along the bottom of the canvas */}
       <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 2, padding: '9px 8px 24px 8px' }}>
         {onOpenSettings ? (
-          <button type="button" className="lib-icon-button" aria-label={t('设置')} title={t('设置（⌘,）')} disabled={settingsDisabled} onClick={onOpenSettings}>
+          <button type="button" className="lib-icon-button" aria-label={t('设置')} title={withKeys(t('设置（⌘,）'))} disabled={settingsDisabled} onClick={onOpenSettings}>
             <Settings size={16} aria-hidden />
           </button>
         ) : null}

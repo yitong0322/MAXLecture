@@ -33,7 +33,8 @@ export function guideSnapshot(language: Language): WorkspaceSnapshot {
     snapshot.treeNodes.push({ id: parentId, workspaceId, parentId: null, title: words.chapters[chapter], order });
     cards.forEach((card, i) => {
       // a section of its own for each card: a chapter is drawn as a box when there are sections in it (nestedLayout.ts)
-      const { title, takeaway, key } = words.cards[card];
+      const { title, key } = words.cards[card];
+      const takeaway = process.platform === 'win32' ? words.cards[card].takeaway.replace('⌘', 'Ctrl+') : words.cards[card].takeaway;
       const treeNodeId = `guide_sec_${card}`;
       snapshot.treeNodes.push({ id: treeNodeId, workspaceId, parentId, title, order: i });
       snapshot.boxes.push(createBox({ type: 'fold', id: cardId(card), workspaceId, treeNodeId, payload: { title, levels: { takeaway, key }, status: 'ready' } }));

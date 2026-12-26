@@ -10,6 +10,7 @@ import { GlassSurface } from '../ui/GlassSurface';
 import { SegmentedPills, type PillOption } from '../ui/SegmentedPills';
 import { LEVEL_LABELS, VIEW_LABELS } from './words';
 import './viewBar.css';
+import { withKeys } from '../../utils/platform';
 
 const store = () => useWorkspaceStore.getState();
 
@@ -32,7 +33,7 @@ export function ViewBar() {
         type="button"
         className="mx-tidy-button sk-pressable"
         disabled={!arranged}
-        title={arranged ? t('自动整理：有连线的卡片放近，重新排齐（⌘Z 撤销）') : t('通读按原文的先后排，不用整理')}
+        title={arranged ? withKeys(t('自动整理：有连线的卡片放近，重新排齐（⌘Z 撤销）')) : t('通读按原文的先后排，不用整理')}
         onClick={tidy}
       >
         <LayoutGrid size={15} aria-hidden />

@@ -41,6 +41,7 @@ import { Notice, PlainButton } from './controls';
 import { StepList, type Step } from './StepList';
 import { SidebarEdge } from './SidebarEdge';
 import './panels.css';
+import { withKeys } from '../../utils/platform';
 
 const NO_RECORDS: AskRecord[] = [];
 
@@ -653,7 +654,7 @@ function Edited({ record, snapshot }: { record: AskRecord; snapshot: WorkspaceSn
             {edit.undone ? (
               <span className="mx-chat-done">{t('已撤销')}</span>
             ) : undoable ? (
-              <button type="button" className="mx-text-button" title={t('把这些改动一起撤回（⌘Z 也可以）')} onClick={() => undoEdit(record.id)}>
+              <button type="button" className="mx-text-button" title={withKeys(t('把这些改动一起撤回（⌘Z 也可以）'))} onClick={() => undoEdit(record.id)}>
                 {t('撤销')}
               </button>
             ) : null}

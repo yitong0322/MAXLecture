@@ -37,6 +37,7 @@ export const SAFETY: Record<string, string> = {
   'iCloud 云盘没有打开，备份存在这台 Mac 上': 'iCloud Drive is off, so backups are kept on this Mac',
   '存不进 iCloud 云盘，备份存在这台 Mac 上': 'iCloud Drive cannot be written to, so backups are kept on this Mac',
   '备份存在这台 Mac 上': 'Backups are kept on this Mac',
+  '备份存在这台电脑上': 'Backups are kept on this computer',
   '{where} · 共 {size}': '{where} · {size} in all',
   '正在备份…': 'Backing up…',
   '正在恢复…': 'Restoring…',
