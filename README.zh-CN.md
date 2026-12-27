@@ -2,14 +2,14 @@
 
 [English](README.md) | 简体中文
 
-MAXLecture 是一个 Mac 应用，把课件整理成画布上的章节和卡片。你可以对着原文读卡片、写自己的笔记，不懂的地方直接问 AI。另有 Windows 试用版，还没有在真实的 Windows 电脑上测试过。
+MAXLecture 是一个支持 Mac 和 Windows 的应用，把课件整理成画布上的章节和卡片。你可以对着原文读卡片、写自己的笔记，不懂的地方直接问 AI。
 
 ![第一次打开时的引导](screenshot-zh.png)
 
 ## 能做什么
 
 - **导入**：支持 PDF、Word、PowerPoint、Markdown 和网页。拖进一个文件夹，每个文件变成一讲，合成一门课程。B 站和 YouTube 链接会存成视频卡片。
-- **识别扫描件**：扫描版 PDF 用 macOS 自带的文字识别来读，在你的 Mac 上完成。Windows 上没有这个功能。
+- **识别扫描件**：扫描版 PDF 用 macOS 自带的文字识别来读，在你的 Mac 上完成。这个功能只有 Mac 版有。
 - **三种看法**：树状图、嵌套框，以及原文和卡片左右对照。卡片显示多少文字由你选。
 - **记号和笔记**：高亮、画下划线、写笔记；卡片之间可以自己连线，也可以让 AI 找联系。
 - **问 AI**：可以问一张卡片、一讲或整门课程。「问 AI」的回答会标出课件页码，也能直接改画布。
@@ -21,7 +21,7 @@ MAXLecture 是一个 Mac 应用，把课件整理成画布上的章节和卡片�
 
 ## 需要什么
 
-- Apple 芯片的 Mac；或者 64 位 Windows 10 / 11 电脑，用 [Windows 试用版](#windows-试用版)。Windows 版已经能打包，但还没有在真实电脑上运行过。Intel Mac 和 Linux 没有测试过。
+- Apple 芯片的 Mac，或者 64 位 Windows 10 / 11 电脑。不支持 Intel Mac 和 Linux。
 - Node.js 24.15 或更新的 24.x 版本（用 24.21.0 验证过）和 npm。
 - AI 功能需要下面其中一样：
   - 装好并用你自己的账号登录的 [Claude Code](https://code.claude.com/docs/en/setup) 或 [Codex](https://developers.openai.com/codex/cli)，也支持 Antigravity CLI。
@@ -40,18 +40,18 @@ npm run desktop:app
 
 如果你的终端设了 `NODE_ENV=production`，请改用 `npm ci --include=dev`。
 
-## Windows 试用版
+## 打包 Windows 应用
 
 ```bash
 npm ci
 npm run desktop:win
 ```
 
-安装包会生成在 `release/MAXLecture-Setup-<版本号>-x64.exe`。目前是在 Mac 上打包的，还没有试过在 Windows 上打包。
+安装包会生成在 `release/MAXLecture-Setup-<版本号>-x64.exe`，在 64 位 Windows 10 或 11 电脑上打开它，按提示安装。
 
-这是给 64 位 Windows 10 和 11 的第一个版本，**还没有在真实的 Windows 电脑上测试过**，可能会有问题，请保留好原文件。遇到问题欢迎提 issue。
+在 Windows 上：
 
-- 安装包没有签名，Windows SmartScreen 很可能会提示「未知发布者」。
+- 安装包没有签名。如果 SmartScreen 提示「未知发布者」，点「更多信息」，再点「仍要运行」。
 - 不能识别扫描版 PDF，这个功能用的是 macOS。
 - 导出的文件里是原文的文字，没有 PDF 页面的图片。
 - Antigravity 在 Windows 上只能处理很短的内容，导入课件请用 Claude Code、Codex 或 API Key。
@@ -76,10 +76,10 @@ npm run build
 | | 文件夹 |
 |---|---|
 | Mac 应用 | `~/Library/Application Support/MaxLec`（MaxLec 是应用以前的名字） |
-| Windows 试用版 | `%APPDATA%\MaxLec` |
+| Windows 应用 | `%APPDATA%\MaxLec` |
 | `npm run dev` | 本仓库里的 `data/`，或 `MAXLEC_DATA_DIR` 指定的文件夹 |
 
-Mac 应用的每日备份在 iCloud 云盘开着时存到 iCloud 云盘，否则存在数据文件夹里。Windows 版存在数据文件夹里。`npm run dev` 不会写入 iCloud 云盘。
+Mac 应用的每日备份在 iCloud 云盘开着时存到 iCloud 云盘，否则存在数据文件夹里。Windows 应用存在数据文件夹里。`npm run dev` 不会写入 iCloud 云盘。
 
 ## 隐私
 
